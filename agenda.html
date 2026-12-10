@@ -115,7 +115,7 @@ ol.ag li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 12px;padd
     <label for="fTel">WhatsApp</label><input id="fTel" type="tel" inputmode="tel" placeholder="(27) 99999-9999">
     <div class="row">
       <div><label for="fData">Dia</label><input id="fData" type="date" required></div>
-      <div><label for="fHora">Hora</label><input id="fHora" type="time" step="900" required></div>
+      <div><label for="fHora">Hora</label><input id="fHora" type="time" step="3600" required></div>
     </div>
     <label for="fServ">Serviço</label><select id="fServ"></select>
     <p class="aviso" id="aviso"></p>
@@ -146,7 +146,7 @@ const SB_URL='https://owudajdqmoyleewvyljb.supabase.co';
 const SB_KEY='sb_publishable_lvZpmyaUp25Q3sKCi1FtyA_8PYHhXhC';
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
-const S={loja:'TIGAS DU CORTE',end:'',zap:'',abre:'09:00',fecha:'19:00',intervalo:30,folgas:[0],servicos:['Corte','Barba','Corte + barba','Pezinho','Sobrancelha'],ags:[]};
+const S={loja:'TIGAS DU CORTE',end:'',zap:'',abre:'09:00',fecha:'19:00',intervalo:60,folgas:[0],servicos:['Corte','Barba','Corte + barba','Pezinho','Sobrancelha'],ags:[]};
 let editId=null;
 const pad=n=>String(n).padStart(2,'0');
 const dStr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -263,7 +263,7 @@ $('salvaCfg').addEventListener('click',async()=>{
   S.loja=$('cLoja').value.trim();S.end=$('cEnd').value.trim();
   const sv=$('cServ').value.split(',').map(s=>s.trim()).filter(Boolean);if(sv.length)S.servicos=sv;
   const {data:{user}}=await sb.auth.getUser();
-  S.zap=$('cZap').value.trim();S.abre=$('cAbre').value||'09:00';S.fecha=$('cFecha').value||'19:00';S.intervalo=Math.max(10,parseInt($('cInt').value)||30);
+  S.zap=$('cZap').value.trim();S.abre=$('cAbre').value||'09:00';S.fecha=$('cFecha').value||'19:00';S.intervalo=Math.max(10,parseInt($('cInt').value)||60);
   S.folgas=[...document.querySelectorAll('#cFolgas input:checked')].map(i=>+i.value);
   const {error}=await sb.from('config').upsert({user_id:user.id,loja:S.loja,endereco:S.end,servicos:S.servicos,whatsapp:S.zap,abre:S.abre,fecha:S.fecha,intervalo:S.intervalo,folgas:S.folgas});
   $('ajustes').hidden=true;$('btCfg').setAttribute('aria-expanded','false');render();msg(error?'Não consegui salvar os ajustes.':'Ajustes salvos ✓');

@@ -46,8 +46,7 @@ ol{list-style:none;margin:0;padding:0}
 li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .hr{font-size:26px;white-space:nowrap}
 li.livre .hr{color:var(--zap)}
-li.ocup .hr{color:var(--mut)}
-li.ocup .q{color:var(--mut)}
+li.ocup .hr{color:var(--red)}
 .q{font-weight:700}
 .q small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
 li a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;background:var(--zap);color:#fff;font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
@@ -58,7 +57,7 @@ li a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;borde
 <div class="pole" aria-hidden="true"></div>
 <header><div class="wrap">
   <h1 id="loja">TIGAS DU CORTE</h1>
-  <p id="end">Escolhe o dia e vê os horários livres.</p>
+  <p id="end">Escolhe o dia e vê os horários marcados.</p>
   <a class="chamar" id="chamar" href="#" target="_blank" rel="noopener" hidden>Chamar no WhatsApp</a>
 </div></header>
 
@@ -66,12 +65,12 @@ li a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;borde
   <div class="mes"><button id="ant" aria-label="Mês anterior">‹</button><h2 id="tMes"></h2><button id="prox" aria-label="Próximo mês">›</button></div>
   <div class="sem"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
   <div class="grid" id="grid"></div>
-  <p class="leg"><span><b></b>tem horário livre</span><span>Dias apagados: folga ou já passou</span></p>
+  <p class="leg"><span><b></b>tem horário marcado</span><span>Dias apagados: folga ou já passou</span></p>
 </div></section>
 
 <section class="dia"><div class="wrap">
   <h2 id="tDia">Carregando…</h2>
-  <p class="hint">Toque num horário livre pra pedir no WhatsApp. Quem confirma é o barbeiro.</p>
+  <p class="hint">Horários já marcados. Quer outro? Chama no WhatsApp.</p>
   <ol id="lista"></ol>
 </div></section>
 
@@ -86,7 +85,7 @@ const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const min=h=>{const[a,b]=h.split(':').map(Number);return a*60+b};
 const hhmm=m=>pad(Math.floor(m/60))+':'+pad(m%60);
-const C={loja:'TIGAS DU CORTE',endereco:'',whatsapp:'',abre:'09:00',fecha:'19:00',intervalo:30,folgas:[0]};
+const C={loja:'TIGAS DU CORTE',endereco:'',whatsapp:'',abre:'09:00',fecha:'19:00',intervalo:60,folgas:[0]};
 let H=[];const hoje=dStr(new Date());
 const base=new Date();base.setDate(1);
 let mes=new Date(base),dia=hoje;
@@ -96,19 +95,7 @@ const zap=t=>{let n=String(C.whatsapp||'').replace(/\D/g,'');if(!n)return'';if(n
 const curto=s=>{const d=parse(s);return d.toLocaleDateString('pt-BR',{weekday:'long'})+', '+pad(d.getDate())+'/'+pad(d.getMonth()+1)};
 const folga=s=>C.folgas.includes(parse(s).getDay());
 
-function slots(s){
-  const ocup=H.filter(h=>h.data===s).map(h=>({m:min(h.hora.slice(0,5)),nome:h.cliente}));
-  const out=[];const iv=C.intervalo||30;
-  const agora=new Date(),nowM=s===hoje?agora.getHours()*60+agora.getMinutes():-1;
-  for(let m=min(C.abre);m+iv<=min(C.fecha);m+=iv){
-    const o=ocup.find(x=>x.m>=m&&x.m<m+iv);
-    if(o)continue;
-    if(m>nowM)out.push({m,livre:true});
-  }
-  for(const o of ocup)out.push({m:o.m,livre:false,nome:o.nome});
-  return out.sort((a,b)=>a.m-b.m);
-}
-function temLivre(s){return s>=hoje&&!folga(s)&&slots(s).some(x=>x.livre)}
+function marcados(s){return H.filter(h=>h.data===s).map(h=>({h:h.hora.slice(0,5),nome:h.cliente})).sort((a,b)=>a.h.localeCompare(b.h))}
 
 function cal(){
   $('tMes').textContent=mes.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
@@ -119,20 +106,16 @@ function cal(){
   for(let d=1;d<=dias;d++){
     const s=dStr(new Date(mes.getFullYear(),mes.getMonth(),d));
     const off=s<hoje||folga(s);
-    h+='<button data-d="'+s+'" class="'+(s===hoje?'hoje':'')+'" aria-pressed="'+(s===dia)+'"'+(off?' disabled':'')+'>'+d+(!off&&temLivre(s)?'<i></i>':'')+'</button>';
+    h+='<button data-d="'+s+'" class="'+(s===hoje?'hoje':'')+'" aria-pressed="'+(s===dia)+'"'+(off?' disabled':'')+'>'+d+(!off&&marcados(s).length?'<i></i>':'')+'</button>';
   }
   $('grid').innerHTML=h;
 }
 function lista(){
   $('tDia').textContent=curto(dia);
   if(folga(dia)){$('lista').innerHTML='<li class="vazio" style="display:block">Folga nesse dia.</li>';return}
-  const sl=slots(dia);
-  $('lista').innerHTML=sl.length?sl.map(x=>{
-    const h=hhmm(x.m);
-    if(!x.livre)return '<li class="ocup"><div class="hr big">'+h+'</div><div class="q">'+esc(x.nome)+'<small>marcado</small></div><span></span></li>';
-    const l=zap('Oi! Queria marcar um corte '+curto(dia)+' às '+h+'. Tá livre?');
-    return '<li class="livre"><div class="hr big">'+h+'</div><div class="q">Livre</div>'+(l?'<a href="'+esc(l)+'" target="_blank" rel="noopener">Quero esse</a>':'<span></span>')+'</li>';
-  }).join(''):'<li class="vazio" style="display:block">Sem horários nesse dia.</li>';
+  const m=marcados(dia);
+  $('lista').innerHTML=m.length?m.map(x=>'<li class="ocup"><div class="hr big">'+esc(x.h)+'</div><div class="q">'+esc(x.nome)+'</div><span></span></li>').join('')
+  :'<li class="vazio" style="display:block">Nenhum horário marcado nesse dia.</li>';
 }
 function render(){cal();lista()}
 
@@ -147,7 +130,7 @@ async function carregar(){
   $('loja').textContent=C.loja||'TIGAS DU CORTE';document.title=(C.loja||'TIGAS DU CORTE')+' · horários';
   if(C.endereco)$('end').textContent=C.endereco;
   const l=zap('Oi! Queria marcar um corte.');if(l){$('chamar').href=l;$('chamar').hidden=false}
-  if(folga(dia)||!slots(dia).some(x=>x.livre)){for(let i=1;i<30;i++){const d=new Date();d.setDate(d.getDate()+i);const s=dStr(d);if(temLivre(s)){dia=s;break}}}
+  if(folga(dia)){for(let i=1;i<8;i++){const d=new Date();d.setDate(d.getDate()+i);const s=dStr(d);if(!folga(s)){dia=s;break}}}
   mes=new Date(parse(dia));mes.setDate(1);
   render();
   if(h.error)$('tDia').textContent='Não consegui carregar os horários.';
