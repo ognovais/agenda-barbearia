@@ -14,8 +14,7 @@
    PICTURE: faixa de poste de barbeiro + lista de horários grandes
    COLOUR/TYPE: carvão, vermelho barbeiro, azul marinho; Oswald + Inter
    LAYOUT: coluna única de celular */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111316);--ink:light-dark(#16181c,#f2f2f0);--card:light-dark(#f4f4f2,#1b1e23);--line:light-dark(#e2e2de,#2c3038);--red:light-dark(#c8102e,#ff5a6e);--blue:light-dark(#1d3a6e,#8fb0ff);--mut:light-dark(#646a73,#a2a8b2);--ok:light-dark(#1f7a44,#7fd6a0)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#000;--ink:#f2f2f0;--card:#141518;--line:#2a2d33;--red:#ff4d63;--blue:#8fb0ff;--mut:#9aa0a9;--ok:#7fd6a0;--zap:#1f9d55}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -30,7 +29,7 @@ button{min-height:44px;border-radius:10px;border:0;cursor:pointer;font-weight:70
 <body>
 
 <style>
-header{background:#16181c;color:#fff;padding:18px 0 16px}
+header{background:#000;border-bottom:1px solid #2a2d33;color:#fff;padding:18px 0 16px}
 .pole{height:22px;background:repeating-linear-gradient(-45deg,#c8102e 0 14px,#fff 14px 28px,#1d3a6e 28px 42px,#fff 42px 56px);background-size:79px 22px;animation:rolar 3s linear infinite}
 @keyframes rolar{to{background-position:79px 0}}
 header .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
